@@ -24,7 +24,7 @@ class LaporanKerusakanActivity : AppCompatActivity() {
         ActivityResultContracts.TakePicture()
     ) { success ->
         if (success && photoUri != null) {
-            binding.imgBukti.setImageURI(photoUri)
+            displayCapturedImage()
             Toast.makeText(this, "Foto kamera berhasil diambil", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "Pengambilan foto kamera dibatalkan", Toast.LENGTH_SHORT).show()
@@ -35,11 +35,16 @@ class LaporanKerusakanActivity : AppCompatActivity() {
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            photoUri = uri
-            val localFile = saveUriToInternalFile(uri)
-            currentPhotoPath = localFile.absolutePath
-            binding.imgBukti.setImageURI(uri)
-            Toast.makeText(this, "Foto galeri berhasil dipilih", Toast.LENGTH_SHORT).show()
+            try {
+                photoUri = uri
+                val localFile = saveUriToInternalFile(uri)
+                currentPhotoPath = localFile.absolutePath
+                displayCapturedImage()
+                Toast.makeText(this, "Foto galeri berhasil dipilih", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(this, "Gagal memilih foto galeri: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
         } else {
             Toast.makeText(this, "Pemilihan foto dari galeri dibatalkan", Toast.LENGTH_SHORT).show()
         }
@@ -59,9 +64,7 @@ class LaporanKerusakanActivity : AppCompatActivity() {
                 savedInstanceState.getParcelable("photoUri")
             }
             currentPhotoPath = savedInstanceState.getString("currentPhotoPath")
-            photoUri?.let {
-                binding.imgBukti.setImageURI(it)
-            }
+            displayCapturedImage()
         }
 
         // Check role: Only Penanggung Jawab Dapur
@@ -113,6 +116,11 @@ class LaporanKerusakanActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (currentPhotoPath.isNullOrBlank() || !File(currentPhotoPath!!).exists()) {
+                Toast.makeText(this, "Mohon sertakan foto bukti kerusakan peralatan", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val tanggalHariIni = SimpleDateFormat("dd MMMM yyyy", Locale.forLanguageTag("id-ID")).format(Date())
 
             val newReport = KerusakanModel(
@@ -136,6 +144,18 @@ class LaporanKerusakanActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         photoUri?.let { outState.putParcelable("photoUri", it) }
         currentPhotoPath?.let { outState.putString("currentPhotoPath", it) }
+    }
+
+    private fun displayCapturedImage() {
+        val path = currentPhotoPath
+        if (!path.isNullOrEmpty()) {
+            val file = File(path)
+            if (file.exists()) {
+                binding.imgBukti.setImageURI(Uri.fromFile(file))
+                return
+            }
+        }
+        photoUri?.let { binding.imgBukti.setImageURI(it) }
     }
 
     private fun dispatchTakePictureIntent() {
