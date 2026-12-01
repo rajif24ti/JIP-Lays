@@ -24,7 +24,10 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import com.bumptech.glide.Glide
+import com.example.jip_lays.KerusakanModel
 import com.example.jip_lays.LaporanKerusakanActivity
 import com.example.jip_lays.KerusakanRepository
 import com.example.jip_lays.R
@@ -83,10 +86,7 @@ class LaporanFragment : Fragment() {
         val tanggal = SimpleDateFormat("dd MMMM yyyy", Locale.forLanguageTag("id-ID")).format(Date())
         binding.tvTanggalLaporan.text = tanggal
 
-        // Ringkasan data
-        binding.tvLaporanPorsi.text = "2.000"
-        binding.tvLaporanKaryawan.text = "8"
-        binding.tvLaporanSekolah.text = "5"
+        muatRingkasanLaporan()
 
         val sharedPref = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
         val role = sharedPref.getString("role", "Penanggung Jawab Dapur") ?: "Penanggung Jawab Dapur"
@@ -149,34 +149,81 @@ class LaporanFragment : Fragment() {
         tampilkanDaftarKerusakan()
     }
 
+    private fun muatRingkasanLaporan() {
+        val currentBinding = _binding ?: return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val token = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+                .getString("access_token", null)
+
+            val produksiRes = com.example.jip_lays.data.repository.ProduksiRemoteRepository().getProduksi(token)
+            val karyawanRes = com.example.jip_lays.data.repository.KaryawanRemoteRepository().getKaryawan(token)
+            val sekolahRes = com.example.jip_lays.data.repository.SekolahRemoteRepository().getSekolah(token)
+
+            val totalPorsi = produksiRes.getOrNull()?.sumOf { it.porsi } ?: 2000
+            val totalKaryawan = karyawanRes.getOrNull()?.size ?: 8
+            val totalSekolah = sekolahRes.getOrNull()?.size ?: 5
+
+            if (_binding != null) {
+                currentBinding.tvLaporanPorsi.text = String.format(Locale.getDefault(), "%,d", totalPorsi).replace(',', '.')
+                currentBinding.tvLaporanKaryawan.text = totalKaryawan.toString()
+                currentBinding.tvLaporanSekolah.text = totalSekolah.toString()
+            }
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        muatRingkasanLaporan()
         tampilkanDaftarKerusakan()
     }
 
     private fun tampilkanDaftarKerusakan() {
-        binding.containerKerusakan.removeAllViews()
+        val currentBinding = _binding ?: return
+        currentBinding.containerKerusakan.removeAllViews()
 
-        val filteredList = KerusakanRepository.daftarKerusakan.filter { item ->
-            val matchesSearch = searchQuery.isEmpty() ||
-                    item.namaPeralatan.lowercase().contains(searchQuery) ||
-                    item.lokasiDivisi.lowercase().contains(searchQuery) ||
-                    item.deskripsi.lowercase().contains(searchQuery)
-            val matchesPrioritas = selectedPrioritas == "Semua Prioritas" ||
-                    item.tingkatKepentingan.equals(selectedPrioritas, ignoreCase = true)
-            matchesSearch && matchesPrioritas
-        }
+        val token = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+            .getString("access_token", null)
 
-        if (filteredList.isEmpty()) {
-            val tvEmpty = TextView(requireContext()).apply {
-                text = "Tidak ada laporan kerusakan yang cocok."
-                textSize = 13f
-                setTextColor(ContextCompat.getColor(requireContext(), R.color.text_body))
-                setPadding(0, 16, 0, 16)
+        viewLifecycleOwner.lifecycleScope.launch {
+            com.example.jip_lays.data.repository.LaporanKerusakanRemoteRepository()
+                .getLaporanKerusakan(token).onSuccess { remoteList ->
+                    KerusakanRepository.daftarKerusakan.clear()
+                    remoteList.forEach { remote ->
+                        KerusakanRepository.daftarKerusakan.add(
+                            KerusakanModel(
+                                namaPeralatan = remote.namaPeralatan,
+                                lokasiDivisi = remote.lokasiDivisi,
+                                deskripsi = remote.deskripsi,
+                                tingkatKepentingan = remote.tingkatKepentingan,
+                                photoPath = remote.photoPath,
+                                tanggal = remote.tanggal ?: "Hari ini"
+                            )
+                        )
+                    }
+                }
+
+            if (_binding == null) return@launch
+
+            val filteredList = KerusakanRepository.daftarKerusakan.filter { item ->
+                val matchesSearch = searchQuery.isEmpty() ||
+                        item.namaPeralatan.lowercase().contains(searchQuery) ||
+                        item.lokasiDivisi.lowercase().contains(searchQuery) ||
+                        item.deskripsi.lowercase().contains(searchQuery)
+                val matchesPrioritas = selectedPrioritas == "Semua Prioritas" ||
+                        item.tingkatKepentingan.equals(selectedPrioritas, ignoreCase = true)
+                matchesSearch && matchesPrioritas
             }
-            binding.containerKerusakan.addView(tvEmpty)
-            return
-        }
+
+            if (filteredList.isEmpty()) {
+                val tvEmpty = TextView(requireContext()).apply {
+                    text = "Belum ada laporan kerusakan pada Supabase."
+                    textSize = 13f
+                    setTextColor(ContextCompat.getColor(requireContext(), R.color.text_body))
+                    setPadding(0, 16, 0, 16)
+                }
+                currentBinding.containerKerusakan.addView(tvEmpty)
+                return@launch
+            }
 
         filteredList.forEach { item ->
             val card = MaterialCardView(requireContext()).apply {
@@ -257,7 +304,7 @@ class LaporanFragment : Fragment() {
                     val imgPreview = ImageView(requireContext()).apply {
                         scaleType = ImageView.ScaleType.CENTER_CROP
                     }
-                    Glide.with(this)
+                    Glide.with(this@LaporanFragment)
                         .load(imgFile)
                         .into(imgPreview)
 
@@ -279,7 +326,8 @@ class LaporanFragment : Fragment() {
             ).apply {
                 bottomMargin = 12
             }
-            binding.containerKerusakan.addView(card, cardParams)
+            currentBinding.containerKerusakan.addView(card, cardParams)
+        }
         }
     }
 

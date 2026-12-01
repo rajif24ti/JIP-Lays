@@ -127,15 +127,45 @@
                 android:src="@drawable/lays" />
         </com.google.android.material.card.MaterialCardView>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnPilihGambarMenu"
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="40dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Pilih Gambar dari Galeri"
-            android:textSize="12sp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            app:cornerRadius="8dp" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAmbilFotoMenu"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginEnd="3dp"
+                android:text="Kamera"
+                android:textSize="11sp"
+                app:backgroundTint="@color/primary_blue"
+                app:cornerRadius="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnPilihGambarMenu"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginHorizontal="3dp"
+                android:text="Galeri"
+                android:textSize="11sp"
+                app:backgroundTint="@color/accent_blue"
+                app:cornerRadius="8dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnAmbilUlangMenu"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:layout_marginStart="3dp"
+                android:text="Ulang"
+                android:textSize="11sp"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                app:cornerRadius="8dp" />
+        </LinearLayout>
 
         <!-- Detail Kandungan Gizi -->
         <TextView

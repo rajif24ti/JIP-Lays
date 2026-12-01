@@ -30,9 +30,11 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.io.File
 import java.text.SimpleDateFormat
 import java.time.LocalDate
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
 
@@ -56,6 +58,8 @@ class ProduksiDaftarFragment : Fragment() {
         "SMP Negeri 2 Pekanbaru"
     )
 
+    private var cameraPhotoUri: Uri? = null
+
     private val imagePicker = registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         val form = activeForm ?: return@registerForActivityResult
         if (uri != null) {
@@ -65,6 +69,40 @@ class ProduksiDaftarFragment : Fragment() {
                 .placeholder(R.drawable.lays)
                 .error(R.drawable.lays)
                 .into(form.binding.imgPreviewMenuDialog)
+        }
+    }
+
+    private val takePictureLauncher = registerForActivityResult(ActivityResultContracts.TakePicture()) { success ->
+        val form = activeForm ?: return@registerForActivityResult
+        val uri = cameraPhotoUri
+        if (success && uri != null) {
+            form.selectedImageUri = uri
+            Glide.with(this)
+                .load(uri)
+                .placeholder(R.drawable.lays)
+                .error(R.drawable.lays)
+                .into(form.binding.imgPreviewMenuDialog)
+            Toast.makeText(requireContext(), "Foto kamera berhasil diambil", Toast.LENGTH_SHORT).show()
+        } else {
+            Toast.makeText(requireContext(), "Pengambilan foto kamera dibatalkan", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun dispatchTakePictureIntent() {
+        try {
+            val timeStamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+            val storageDir = requireContext().filesDir
+            val photoFile = File.createTempFile("JPEG_${timeStamp}_menu_", ".jpg", storageDir)
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                requireContext(),
+                "${requireContext().packageName}.fileprovider",
+                photoFile
+            )
+            cameraPhotoUri = uri
+            takePictureLauncher.launch(uri)
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Toast.makeText(requireContext(), "Gagal membuka kamera: ${e.localizedMessage}", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -107,7 +145,22 @@ class ProduksiDaftarFragment : Fragment() {
             }
             override fun afterTextChanged(s: android.text.Editable?) = Unit
         })
-        binding.btnTambahProduksi.setOnClickListener { showProductionForm(null) }
+        val userRole = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+            .getString("role", "") ?: ""
+        binding.btnTambahProduksi.visibility = if (userRole == "Ahli Gizi") View.VISIBLE else View.GONE
+        binding.btnTambahProduksi.setOnClickListener {
+            if (checkAhliGiziRolePermission()) showProductionForm(null)
+        }
+    }
+
+    private fun checkAhliGiziRolePermission(): Boolean {
+        val sharedPref = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+        val role = sharedPref.getString("role", "") ?: ""
+        if (role != "Ahli Gizi") {
+            Toast.makeText(requireContext(), "Akses ditolak: Pengelolaan produksi & kandungan gizi khusus untuk Ahli Gizi", Toast.LENGTH_SHORT).show()
+            return false
+        }
+        return true
     }
 
     override fun onResume() {
@@ -203,11 +256,23 @@ class ProduksiDaftarFragment : Fragment() {
                     .into(image)
             }
             content.addView(image)
+            val totalPorsiDisplay = if (item.porsi > 0) item.porsi else item.sekolahTujuan.orEmpty().sumOf { it.porsi }
             content.addView(label(item.menu, 16f, R.color.primary_navy, true))
-            content.addView(label("Tanggal: ${item.tanggal} • ${item.porsi} porsi", 13f, R.color.text_body))
+            content.addView(label("Tanggal: ${item.tanggal} • $totalPorsiDisplay porsi", 13f, R.color.text_body))
             content.addView(label("Status: ${item.status}", 13f, R.color.primary_blue, true))
+
+            val gizi = item.gizi
+            if (gizi != null) {
+                fun fmt(num: Double?): String {
+                    if (num == null) return "-"
+                    return if (num % 1.0 == 0.0) num.toLong().toString() else num.toString()
+                }
+                val nutrisiPreview = "Kandungan Nutrisi:\nEnergi: ${fmt(gizi.energi)} kkal • Protein: ${fmt(gizi.protein)} g • Karbo: ${fmt(gizi.karbohidrat)} g • Lemak: ${fmt(gizi.lemak)} g"
+                content.addView(label(nutrisiPreview, 12f, R.color.primary_blue))
+            }
+
             val destinations = item.sekolahTujuan.orEmpty()
-                .joinToString("\n") { "${it.sekolah}: ${it.porsi} porsi" }
+                .joinToString("\n") { "• ${it.sekolah}: ${it.porsi} porsi" }
                 .ifBlank { "Belum ada sekolah penerima" }
             content.addView(label("Sekolah tujuan:\n$destinations", 12f, R.color.text_body))
 
@@ -216,21 +281,44 @@ class ProduksiDaftarFragment : Fragment() {
                 gravity = android.view.Gravity.END
             }
             actions.addView(MaterialButton(requireContext()).apply {
-                text = "Edit"
+                text = "Detail"
                 textSize = 11f
-                setTextColor(ContextCompat.getColor(requireContext(), R.color.primary_blue))
+                setTextColor(ContextCompat.getColor(requireContext(), R.color.primary_navy))
                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                setOnClickListener { showProductionForm(item) }
+                setOnClickListener {
+                    ProduksiDetailBottomSheet.newInstance(item)
+                        .show(childFragmentManager, "ProduksiDetailBottomSheet")
+                }
             })
-            actions.addView(MaterialButton(requireContext()).apply {
-                text = "Hapus"
-                textSize = 11f
-                setTextColor(android.graphics.Color.rgb(211, 47, 47))
-                setBackgroundColor(android.graphics.Color.TRANSPARENT)
-                setOnClickListener { confirmDelete(item) }
-            })
+            val userRole = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+                .getString("role", "") ?: ""
+
+            if (userRole == "Ahli Gizi") {
+                actions.addView(MaterialButton(requireContext()).apply {
+                    text = "Edit"
+                    textSize = 11f
+                    setTextColor(ContextCompat.getColor(requireContext(), R.color.primary_blue))
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                    setOnClickListener {
+                        if (checkAhliGiziRolePermission()) showProductionForm(item)
+                    }
+                })
+                actions.addView(MaterialButton(requireContext()).apply {
+                    text = "Hapus"
+                    textSize = 11f
+                    setTextColor(android.graphics.Color.rgb(211, 47, 47))
+                    setBackgroundColor(android.graphics.Color.TRANSPARENT)
+                    setOnClickListener {
+                        if (checkAhliGiziRolePermission()) confirmDelete(item)
+                    }
+                })
+            }
             content.addView(actions)
             card.addView(content)
+            card.setOnClickListener {
+                ProduksiDetailBottomSheet.newInstance(item)
+                    .show(childFragmentManager, "ProduksiDetailBottomSheet")
+            }
             binding.containerProduksi.addView(card, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -262,7 +350,9 @@ class ProduksiDaftarFragment : Fragment() {
             ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, statusOptions)
         )
         formBinding.actStatusProduksiDialog.setOnClickListener { formBinding.actStatusProduksiDialog.showDropDown() }
+        formBinding.btnAmbilFotoMenu.setOnClickListener { dispatchTakePictureIntent() }
         formBinding.btnPilihGambarMenu.setOnClickListener { imagePicker.launch("image/*") }
+        formBinding.btnAmbilUlangMenu.setOnClickListener { dispatchTakePictureIntent() }
         formBinding.etTanggalProduksiDialog.setOnClickListener { showDatePicker(formBinding.etTanggalProduksiDialog) }
         formBinding.etTanggalProduksiDialog.setOnFocusChangeListener { _, hasFocus ->
             if (hasFocus) showDatePicker(formBinding.etTanggalProduksiDialog)
@@ -339,7 +429,7 @@ class ProduksiDaftarFragment : Fragment() {
         val nutritionValues = listOf(
             b.etEnergi.text, b.etProtein.text, b.etKarbohidrat.text, b.etLemak.text,
             b.etSerat.text, b.etKalsium.text, b.etZatBesi.text
-        ).map { it?.toString()?.trim()?.toDoubleOrNull() }
+        ).map { it?.toString()?.replace(',', '.')?.trim()?.toDoubleOrNull() ?: 0.0 }
         val allocationFields = listOf(
             b.etPorsiSdn001, b.etPorsiSdn002, b.etPorsiSdn003, b.etPorsiSmpn1, b.etPorsiSmpn2
         )
@@ -351,9 +441,7 @@ class ProduksiDaftarFragment : Fragment() {
         if (menu.isBlank() || porsi == null || porsi <= 0 ||
             runCatching { LocalDate.parse(tanggal) }.isFailure ||
             status !in statusOptions ||
-            nutritionValues.any { it == null || !it.isFinite() || it < 0 } ||
-            allocationValues.any { it < 0 } || allocatedTotal > porsi.toLong() ||
-            allocationValues.none { it > 0 }
+            allocationValues.any { it < 0 } || allocatedTotal > porsi.toLong()
         ) {
             showMessage("Periksa data: menu, tanggal, status, gizi, dan alokasi sekolah harus valid. Total alokasi tidak boleh melebihi porsi produksi.")
             return
@@ -362,7 +450,7 @@ class ProduksiDaftarFragment : Fragment() {
         val allocations = schools.mapIndexedNotNull { index, school ->
             allocationValues[index].takeIf { it > 0 }?.let { SekolahPorsiModel(school, it) }
         }
-        val values = nutritionValues.map { requireNotNull(it) }
+        val values = nutritionValues
         val model = ProduksiModel(
             id = form.original?.id,
             menu = menu,
@@ -438,10 +526,11 @@ class ProduksiDaftarFragment : Fragment() {
     }
 
     private fun showDatePicker(field: android.widget.TextView) {
-        val calendar = Calendar.getInstance()
+        val tz = TimeZone.getTimeZone("Asia/Jakarta")
+        val calendar = Calendar.getInstance(tz)
         val current = field.text.toString()
         runCatching {
-            SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(current)
+            SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = tz }.parse(current)
         }.getOrNull()?.let { calendar.time = it }
         DatePickerDialog(
             requireContext(),
@@ -454,10 +543,12 @@ class ProduksiDaftarFragment : Fragment() {
         ).show()
     }
 
-    private fun todayIsoDate(): String =
-        SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            .apply { timeZone = TimeZone.getTimeZone("Asia/Jakarta") }
-            .format(Calendar.getInstance().time)
+    private fun todayIsoDate(): String {
+        val tz = TimeZone.getTimeZone("Asia/Jakarta")
+        return SimpleDateFormat("yyyy-MM-dd", Locale.US)
+            .apply { timeZone = tz }
+            .format(Calendar.getInstance(tz).time)
+    }
 
     private fun confirmDelete(item: ProduksiModel) {
         if (item.id == null) return

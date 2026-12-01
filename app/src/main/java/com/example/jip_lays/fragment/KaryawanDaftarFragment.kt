@@ -73,7 +73,9 @@ class KaryawanDaftarFragment : Fragment() {
         })
 
         binding.btnTambahKaryawan.setOnClickListener {
-            showTambahKaryawanDialog()
+            if (checkDapurRolePermission()) {
+                showTambahKaryawanDialog()
+            }
         }
 
         binding.listKaryawan.emptyView = binding.tvKaryawanKosong
@@ -132,13 +134,27 @@ class KaryawanDaftarFragment : Fragment() {
             listAdapter = KaryawanListAdapter(
                 requireContext(),
                 filteredList,
-                onEditClick = { item -> showEditKaryawanDialog(item) },
-                onDeleteClick = { item -> showHapusKaryawanDialog(item) }
+                onEditClick = { item ->
+                    if (checkDapurRolePermission()) showEditKaryawanDialog(item)
+                },
+                onDeleteClick = { item ->
+                    if (checkDapurRolePermission()) showHapusKaryawanDialog(item)
+                }
             )
             currentBinding.listKaryawan.adapter = listAdapter
         } else {
             listAdapter?.updateData(filteredList)
         }
+    }
+
+    private fun checkDapurRolePermission(): Boolean {
+        val sharedPref = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+        val role = sharedPref.getString("role", "") ?: ""
+        if (role != "Penanggung Jawab Dapur") {
+            Toast.makeText(requireContext(), "Akses ditolak: Pengelolaan data karyawan khusus Penanggung Jawab Dapur", Toast.LENGTH_SHORT).show()
+            return false
+        }
+        return true
     }
 
     private fun showTambahKaryawanDialog() {

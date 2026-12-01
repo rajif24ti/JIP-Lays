@@ -23,6 +23,15 @@ class UserRemoteRepository {
         response.body() ?: error("Respons data pengguna kosong")
     }
 
+    suspend fun isRoleAlreadyRegistered(roleName: String): Boolean {
+        return try {
+            val result = getUsers(token = null)
+            result.getOrNull()?.any { it.role.equals(roleName, ignoreCase = true) } == true
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     private suspend fun authHeader(token: String?): String {
         val validToken = SupabaseSession.validAccessToken(token)
         return "Bearer " + (validToken?.takeIf { it.isNotBlank() } ?: SupabaseConfig.ANON_KEY)

@@ -14,13 +14,19 @@ object SupabaseSession {
 
         val refreshToken = preferences.getString("refresh_token", null)
             ?: return accessToken
-        val response = SupabaseClient.authService.refresh(
-            body = RefreshTokenRequest(refreshToken)
-        )
-        if (!response.isSuccessful) {
-            error(response.errorBody()?.string() ?: "Sesi Supabase kedaluwarsa dan gagal diperbarui")
+
+        val response = try {
+            SupabaseClient.authService.refresh(
+                body = RefreshTokenRequest(refreshToken)
+            )
+        } catch (e: Exception) {
+            return accessToken
         }
-        val refreshed = response.body() ?: error("Respons refresh sesi Supabase kosong")
+
+        if (!response.isSuccessful) {
+            return accessToken
+        }
+        val refreshed = response.body() ?: return accessToken
         preferences.edit()
             .putString("access_token", refreshed.accessToken)
             .putString("refresh_token", refreshed.refreshToken ?: refreshToken)

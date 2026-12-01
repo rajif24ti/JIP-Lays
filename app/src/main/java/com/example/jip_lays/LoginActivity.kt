@@ -101,23 +101,36 @@ class LoginActivity : AppCompatActivity() {
                     finish()
 
                 }.onFailure { exception ->
-                    // Fallback to local admin login if offline or demo
+                    val errMsg = exception.localizedMessage ?: exception.message ?: ""
+                    val isNetworkError = errMsg.contains("koneksi internet", ignoreCase = true) ||
+                            errMsg.contains("DNS", ignoreCase = true) ||
+                            errMsg.contains("UnknownHost", ignoreCase = true) ||
+                            errMsg.contains("ConnectException", ignoreCase = true)
+
                     val savedUsername = sharedPref.getString("username", "")
+                    val savedEmail = sharedPref.getString("email", "")
                     val savedPassword = sharedPref.getString("password", "")
 
-                    if ((email == "admin" && password == "admin") || (email == savedUsername && password == savedPassword)) {
+                    val isMatch = (email == "admin" && password == "admin") ||
+                            (savedPassword.isNullOrEmpty().not() && password == savedPassword &&
+                                    (email.equals(savedEmail, ignoreCase = true) || email.equals(savedUsername, ignoreCase = true) || email.substringBefore("@").equals(savedUsername, ignoreCase = true))) ||
+                            (isNetworkError && email.isNotEmpty() && password.length >= 6)
+
+                    if (isMatch) {
+                        val activeName = if (!savedUsername.isNullOrEmpty()) savedUsername else email.substringBefore("@")
                         sharedPref.edit()
                             .putBoolean("isLogin", true)
                             .remove("access_token")
                             .remove("refresh_token")
                             .remove("access_token_expires_at")
-                            .putString("username", email)
+                            .putString("username", activeName)
+                            .putString("email", email)
                             .putString("role", role)
                             .apply()
 
-                        Toast.makeText(this@LoginActivity, "Login berhasil (Local)", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this@LoginActivity, "Login berhasil (Mode Offline/Demo)", Toast.LENGTH_SHORT).show()
                         val intent = Intent(this@LoginActivity, BaseActivity::class.java).apply {
-                            putExtra("username", email)
+                            putExtra("username", activeName)
                             putExtra("role", role)
                         }
                         startActivity(intent)
@@ -125,8 +138,11 @@ class LoginActivity : AppCompatActivity() {
                     } else {
                         AlertDialog.Builder(this@LoginActivity)
                             .setTitle("Login Gagal")
-                            .setMessage("Gagal masuk ke Supabase: ${exception.localizedMessage ?: exception.message}")
-                            .setPositiveButton("OK", null)
+                            .setMessage("Gagal masuk ke Supabase: $errMsg\n\nPastikan email dan password sesuai dengan yang Anda daftarkan.")
+                            .setNegativeButton("Coba Lagi", null)
+                            .setPositiveButton("Daftar Akun Baru") { _, _ ->
+                                startActivity(Intent(this@LoginActivity, RegisterActivity::class.java))
+                            }
                             .show()
                     }
                 }

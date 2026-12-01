@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/bg_soft_gradient"
+    android:padding="20dp">
+
+    <!-- Handle Bar -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:background="#CBD5E1"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:id="@+id/tvBottomSheetTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/montserrat_bold"
+        android:text="Detail Batch Produksi"
+        android:textColor="@color/primary_navy"
+        android:textSize="18sp" />
+
+    <!-- Card Preview Gambar & Info Utama -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        app:cardBackgroundColor="@color/white"
+        app:cardCornerRadius="14dp"
+        app:cardElevation="2dp"
+        app:strokeColor="@color/border"
+        app:strokeWidth="1dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="14dp">
+
+            <ImageView
+                android:id="@+id/imgBottomSheetMenu"
+                android:layout_width="match_parent"
+                android:layout_height="140dp"
+                android:adjustViewBounds="true"
+                android:contentDescription="Gambar Menu Produksi"
+                android:scaleType="centerCrop"
+                android:src="@drawable/lays" />
+
+            <TextView
+                android:id="@+id/tvBottomSheetMenuName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:fontFamily="@font/montserrat_bold"
+                android:text="Nasi Kuning Komplit"
+                android:textColor="@color/primary_navy"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/tvBottomSheetInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:fontFamily="@font/inter_18pt_regular"
+                android:text="Tanggal: 2026-12-11 • 500 porsi"
+                android:textColor="@color/text_body"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvBottomSheetStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:background="@drawable/bg_status_badge"
+                android:fontFamily="@font/montserrat_bold"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="Status: Selesai"
+                android:textColor="@color/primary_blue"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- Detail Nutrisi -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:fontFamily="@font/montserrat_medium"
+        android:text="INFORMASI GIZI &amp; NUTRISI"
+        android:textColor="@color/primary_navy"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/tvBottomSheetNutrisi"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/inter_18pt_regular"
+        android:background="@color/white"
+        android:padding="12dp"
+        android:text="Energi: 450 kkal • Protein: 15g • Karbo: 60g • Lemak: 12g"
+        android:textColor="@color/text_body"
+        android:textSize="12sp" />
+
+    <!-- Sekolah Tujuan -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:fontFamily="@font/montserrat_medium"
+        android:text="SEKOLAH PENERIMA DISTRIBUSI"
+        android:textColor="@color/primary_navy"
+        android:textSize="11sp" />
+
+    <TextView
+        android:id="@+id/tvBottomSheetSekolah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="@font/inter_18pt_regular"
+        android:background="@color/white"
+        android:padding="12dp"
+        android:text="• SD Negeri 001 Pekanbaru: 250 porsi\n• SMP Negeri 1 Pekanbaru: 250 porsi"
+        android:textColor="@color/text_body"
+        android:textSize="12sp" />
+
+    <!-- Tombol Tutup -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnTutupBottomSheet"
+        android:layout_width="match_parent"
+        android:layout_height="46dp"
+        android:layout_marginTop="20dp"
+        android:fontFamily="@font/montserrat_medium"
+        android:text="Tutup Detail"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        app:backgroundTint="@color/primary_navy"
+        app:cornerRadius="10dp" />
+
+</LinearLayout>

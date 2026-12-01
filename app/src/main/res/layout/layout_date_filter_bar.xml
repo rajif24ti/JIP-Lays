@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/cardDateFilter"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardBackgroundColor="@color/white"
+    app:cardCornerRadius="14dp"
+    app:cardElevation="1dp"
+    app:strokeColor="@color/border"
+    app:strokeWidth="1dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:padding="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDatePrev"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconTint="@color/primary_navy"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDateSelect"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="0dp"
+            android:layout_height="38dp"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="6dp"
+            android:fontFamily="@font/montserrat_medium"
+            android:text="12 Desember 2026"
+            android:textColor="@color/primary_navy"
+            android:textSize="12sp"
+            app:strokeColor="@color/primary_blue"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDateNext"
+            style="@style/Widget.Material3.Button.IconButton.Outlined"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            app:icon="@drawable/ic_arrow_back"
+            app:iconTint="@color/primary_navy"
+            android:rotation="180"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDateToday"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="38dp"
+            android:layout_marginStart="6dp"
+            android:fontFamily="@font/montserrat_medium"
+            android:text="Hari Ini"
+            android:textColor="@color/white"
+            android:textSize="11sp"
+            app:backgroundTint="@color/primary_blue"
+            app:cornerRadius="8dp" />
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

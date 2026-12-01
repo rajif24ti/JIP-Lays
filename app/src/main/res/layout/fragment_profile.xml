@@ -14,7 +14,7 @@
         android:background="@drawable/bg_header_wave"
         android:gravity="center_vertical"
         android:paddingHorizontal="20dp"
-        android:text="Profil Developer"
+        android:text="Profil &amp; Informasi Aplikasi"
         android:textColor="@color/white"
         android:textSize="20sp"
         android:fontFamily="@font/montserrat_bold"
@@ -23,7 +23,7 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- Konten Profil -->
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollProfile"
         android:layout_width="0dp"
         android:layout_height="0dp"
@@ -42,7 +42,7 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Kartu Identitas -->
+            <!-- Kartu Identitas Developer -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -60,11 +60,11 @@
 
                     <ImageView
                         android:id="@+id/imgProfile"
-                        android:layout_width="110dp"
-                        android:layout_height="110dp"
+                        android:layout_width="100dp"
+                        android:layout_height="100dp"
                         android:src="@drawable/ic_person"
                         android:contentDescription="Foto developer"
-                        android:padding="20dp"
+                        android:padding="16dp"
                         android:background="@drawable/bg_avatar"
                         android:scaleType="centerInside" />
 
@@ -72,22 +72,33 @@
                         android:id="@+id/tvDeveloperName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
+                        android:layout_marginTop="14dp"
                         android:gravity="center"
                         android:text="M. Rajif Dauta Abimanyu"
                         android:textColor="@color/white"
-                        android:textSize="22sp"
+                        android:textSize="20sp"
                         android:fontFamily="@font/montserrat_bold" />
+
+                    <TextView
+                        android:id="@+id/tvDeveloperNim"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:gravity="center"
+                        android:text="NIM: 2455301095"
+                        android:textColor="#F1F5F9"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/montserrat_medium" />
 
                     <TextView
                         android:id="@+id/tvDeveloperRole"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:text="Mahasiswa Teknologi Informasi"
+                        android:text="Mahasiswa Teknik Informatika • PCR"
                         android:textColor="@color/primary_light"
-                        android:textSize="13sp"
+                        android:textSize="12sp"
                         android:fontFamily="@font/inter_18pt_regular" />
 
                     <TextView
@@ -97,7 +108,7 @@
                         android:background="@drawable/bg_button_gradient"
                         android:paddingHorizontal="16dp"
                         android:paddingVertical="7dp"
-                        android:text="Developer SIMOD MBG"
+                        android:text="Developer JIP-Lays SIMOD MBG"
                         android:textColor="@color/white"
                         android:textSize="12sp"
                         android:fontFamily="@font/montserrat_medium" />
@@ -105,100 +116,86 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Tentang Saya -->
+            <!-- Informasi Aplikasi JIP-Lays -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="22dp"
-                android:text="Tentang Saya"
+                android:text="Tentang Aplikasi SIMOD MBG"
                 android:textColor="@color/primary_navy"
-                android:textSize="18sp"
+                android:textSize="17sp"
                 android:fontFamily="@font/montserrat_bold" />
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
+                android:layout_marginTop="8dp"
                 app:cardBackgroundColor="@color/white"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="2dp">
 
                 <TextView
-                    android:id="@+id/tvAbout"
+                    android:id="@+id/tvAppInfo"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:padding="16dp"
-                    android:text="Saya adalah seorang yang suka aktif dalam berkegiatan di kampus maupun di luar kampus, gampang tidur susah bangun, saya juga penggemar fanatik Manchester United, dan pemain badminton yang terkuat saat ini di PCR."
+                    android:text="JIP-Lays (Sistem Informasi Manajemen Operasional Dapur MBG) dirancang khusus untuk mempermudah tata kelola operasional dapur SPPG/MBG. Sistem mengintegrasikan manajemen SDM/karyawan, pencatatan absensi, batch produksi makanan, kandungan nutrisi gizi, alokasi porsi sekolah penerima, hingga kamera bukti kerusakan alat dapur dan penerbitan berkas dokumen PDF."
                     android:textColor="@color/text_body"
-                    android:textSize="14sp"
+                    android:textSize="13sp"
                     android:fontFamily="@font/inter_18pt_regular" />
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Hobi -->
+            <!-- Informasi Alur Role Pengguna -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="Hobi"
+                android:text="Alur &amp; Hak Akses Role Pengguna"
                 android:textColor="@color/primary_navy"
-                android:textSize="18sp"
+                android:textSize="17sp"
+                android:fontFamily="@font/montserrat_bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="2dp">
+
+                <TextView
+                    android:id="@+id/tvRoleWorkflowInfo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:text="Penanggung Jawab Dapur:\nMengelola data karyawan operasional, pencatatan jam absensi, pemotretan foto bukti kerusakan alat dapur via kamera, dan pembuatan dokumen ekspor PDF.\n\nAhli Gizi:\nMengelola batch produksi makanan harian, meng-upload foto menu ke Supabase Storage, dan mengatur takaran nutrisi kandungan gizi.\n\nPenanggung Jawab Sekolah:\nMemantau alokasi porsi makanan &amp; status pengantaran sekolah penerima, serta mengirimkan masukan evaluasi melalui Kotak Saran."
+                    android:textColor="@color/text_body"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/inter_18pt_regular" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Kontak & Kontak Developer -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Kontak Developer"
+                android:textColor="@color/primary_navy"
+                android:textSize="17sp"
                 android:fontFamily="@font/montserrat_bold" />
 
             <TextView
-                android:id="@+id/tvHobby"
+                android:id="@+id/tvEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_input"
                 android:padding="14dp"
-                android:text="Olahraga, desain, dan fotografi/videografi."
-                android:textColor="@color/text_body"
-                android:textSize="14sp"
-                android:fontFamily="@font/inter_18pt_regular" />
-
-            <!-- Kekuatan Terbesar -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Kekuatan Terbesar"
-                android:textColor="@color/primary_navy"
-                android:textSize="18sp"
-                android:fontFamily="@font/montserrat_bold" />
-
-            <TextView
-                android:id="@+id/tvStrength"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input"
-                android:padding="14dp"
-                android:text="Mampu belajar hal baru, mudah beradaptasi, bisa memimpin suatu kelompok, dan memiliki kemampuan problem solving tersendiri."
-                android:textColor="@color/text_body"
-                android:textSize="14sp"
-                android:fontFamily="@font/inter_18pt_regular" />
-
-            <!-- Media Sosial -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="18dp"
-                android:text="Media Sosial"
-                android:textColor="@color/primary_navy"
-                android:textSize="18sp"
-                android:fontFamily="@font/montserrat_bold" />
-
-            <TextView
-                android:id="@+id/tvInstagram"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_input"
-                android:padding="14dp"
-                android:text="Instagram: @mda_rajif"
+                android:text="Email: rajif24ti@mahasiswa.pcr.ac.id"
                 android:textColor="@color/primary_blue"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:fontFamily="@font/inter_18pt_regular" />
 
             <TextView
@@ -210,7 +207,70 @@
                 android:padding="14dp"
                 android:text="GitHub: github.com/rajif24ti"
                 android:textColor="@color/primary_blue"
-                android:textSize="14sp"
+                android:textSize="13sp"
+                android:fontFamily="@font/inter_18pt_regular" />
+
+            <TextView
+                android:id="@+id/tvInstagram"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input"
+                android:padding="14dp"
+                android:text="Instagram: @mda_rajif"
+                android:textColor="@color/primary_blue"
+                android:textSize="13sp"
+                android:fontFamily="@font/inter_18pt_regular" />
+
+            <!-- Tentang Saya & Hobi -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Tentang Saya"
+                android:textColor="@color/primary_navy"
+                android:textSize="17sp"
+                android:fontFamily="@font/montserrat_bold" />
+
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:cardBackgroundColor="@color/white"
+                app:cardCornerRadius="14dp"
+                app:cardElevation="2dp">
+
+                <TextView
+                    android:id="@+id/tvAbout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:text="Saya adalah mahasiswa yang aktif berkegiatan di kampus maupun luar kampus, penggemar Manchester United, dan pemain badminton di PCR."
+                    android:textColor="@color/text_body"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/inter_18pt_regular" />
+
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Hobi &amp; Keahlian"
+                android:textColor="@color/primary_navy"
+                android:textSize="17sp"
+                android:fontFamily="@font/montserrat_bold" />
+
+            <TextView
+                android:id="@+id/tvHobby"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/bg_input"
+                android:padding="14dp"
+                android:text="Olahraga, Desain UI/UX, Fotografi/Videografi, dan Pemrograman Mobile."
+                android:textColor="@color/text_body"
+                android:textSize="13sp"
                 android:fontFamily="@font/inter_18pt_regular" />
 
             <!-- Footer & Logout -->
@@ -218,7 +278,7 @@
                 android:id="@+id/btnLogoutProfile"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="22dp"
                 android:text="Logout dari Akun"
                 android:textAllCaps="false"
                 android:textSize="14sp"
@@ -231,11 +291,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:gravity="center"
-                android:text="SIMOD MBG • Developer Profile • v1.0"
+                android:text="JIP-Lays SIMOD MBG • M. Rajif Dauta A (2455301095) • v1.0"
                 android:textColor="#8795A8"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
         </LinearLayout>
-    </ScrollView>
+    </androidx.core.widget.NestedScrollView>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

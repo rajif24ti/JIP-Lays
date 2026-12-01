@@ -79,6 +79,18 @@ class RegisterActivity : AppCompatActivity() {
             binding.btnRegister.text = "Mendaftarkan..."
 
             lifecycleScope.launch {
+                val userRepo = com.example.jip_lays.data.repository.UserRemoteRepository()
+                if (userRepo.isRoleAlreadyRegistered(role)) {
+                    binding.btnRegister.isEnabled = true
+                    binding.btnRegister.text = "Daftar"
+                    MaterialAlertDialogBuilder(this@RegisterActivity)
+                        .setTitle("Registrasi Ditolak")
+                        .setMessage("Role \"$role\" sudah memiliki 1 akun terdaftar di Supabase. Setiap role hanya diperbolehkan memiliki 1 akun.")
+                        .setPositiveButton("OK", null)
+                        .show()
+                    return@launch
+                }
+
                 val result = authRepository.signUp(
                     email = email,
                     password = password,
@@ -91,6 +103,13 @@ class RegisterActivity : AppCompatActivity() {
                 binding.btnRegister.text = "Daftar"
 
                 result.onSuccess {
+                    getSharedPreferences("user_pref", MODE_PRIVATE).edit()
+                        .putString("username", nama)
+                        .putString("email", email)
+                        .putString("password", password)
+                        .putString("role", role)
+                        .apply()
+
                     MaterialAlertDialogBuilder(this@RegisterActivity)
                         .setTitle("Registrasi Berhasil")
                         .setMessage("Akun Supabase berhasil dibuat untuk $email. Silakan login.")
@@ -104,11 +123,38 @@ class RegisterActivity : AppCompatActivity() {
                         }
                         .show()
                 }.onFailure { exception ->
-                    MaterialAlertDialogBuilder(this@RegisterActivity)
-                        .setTitle("Registrasi Gagal")
-                        .setMessage("Gagal membuat akun: ${exception.localizedMessage ?: exception.message}")
-                        .setPositiveButton("Coba Lagi", null)
-                        .show()
+                    val errMsg = exception.localizedMessage ?: exception.message ?: ""
+                    if (errMsg.contains("koneksi internet", ignoreCase = true) ||
+                        errMsg.contains("DNS", ignoreCase = true) ||
+                        errMsg.contains("UnknownHost", ignoreCase = true) ||
+                        errMsg.contains("ConnectException", ignoreCase = true)
+                    ) {
+                        getSharedPreferences("user_pref", MODE_PRIVATE).edit()
+                            .putString("username", nama)
+                            .putString("email", email)
+                            .putString("password", password)
+                            .putString("role", role)
+                            .apply()
+
+                        MaterialAlertDialogBuilder(this@RegisterActivity)
+                            .setTitle("Registrasi Offline / Demo")
+                            .setMessage("Koneksi Supabase terputus ($errMsg).\n\nAkun telah disimpan secara lokal di perangkat untuk $email dengan role $role. Anda dapat melakukan login.")
+                            .setCancelable(false)
+                            .setPositiveButton("Ke Halaman Login") { _, _ ->
+                                val intent = Intent(this@RegisterActivity, LoginActivity::class.java).apply {
+                                    flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                                }
+                                startActivity(intent)
+                                finish()
+                            }
+                            .show()
+                    } else {
+                        MaterialAlertDialogBuilder(this@RegisterActivity)
+                            .setTitle("Registrasi Gagal")
+                            .setMessage("Gagal membuat akun: $errMsg")
+                            .setPositiveButton("Coba Lagi", null)
+                            .show()
+                    }
                 }
             }
         }

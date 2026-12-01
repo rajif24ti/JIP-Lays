@@ -333,18 +333,20 @@
                     android:padding="14dp">
 
                     <TextView
+                        android:id="@+id/tvAktivitas1Judul"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Produksi selesai · Batch 4"
+                        android:text="Produksi terbaru"
                         android:textColor="@color/primary_navy"
                         android:textSize="13sp"
                         android:fontFamily="@font/montserrat_medium"/>
 
                     <TextView
+                        android:id="@+id/tvAktivitas1Sub"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="320 porsi nasi ayam teriyaki"
+                        android:text="Memuat data produksi..."
                         android:textColor="#64748B"
                         android:textSize="11sp"/>
 
@@ -355,18 +357,20 @@
                         android:background="#E7ECF2"/>
 
                     <TextView
+                        android:id="@+id/tvAktivitas2Judul"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Absensi masuk · Siti Rahayu"
+                        android:text="Staf karyawan aktif"
                         android:textColor="@color/primary_navy"
                         android:textSize="13sp"
                         android:fontFamily="@font/montserrat_medium"/>
 
                     <TextView
+                        android:id="@+id/tvAktivitas2Sub"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Posisi: Juru Masak"
+                        android:text="Memuat data karyawan..."
                         android:textColor="#64748B"
                         android:textSize="11sp"/>
 
@@ -377,18 +381,20 @@
                         android:background="#E7ECF2"/>
 
                     <TextView
+                        android:id="@+id/tvAktivitas3Judul"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Kotak saran baru masuk"
+                        android:text="Masukan sekolah terbaru"
                         android:textColor="@color/primary_navy"
                         android:textSize="13sp"
                         android:fontFamily="@font/montserrat_medium"/>
 
                     <TextView
+                        android:id="@+id/tvAktivitas3Sub"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Masukan dari sekolah penerima"
+                        android:text="Memuat masukan sekolah..."
                         android:textColor="#64748B"
                         android:textSize="11sp"/>
 

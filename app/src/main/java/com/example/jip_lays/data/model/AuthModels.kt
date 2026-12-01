@@ -3,8 +3,8 @@ package com.example.jip_lays.data.model
 import com.google.gson.annotations.SerializedName
 
 data class UserMetadata(
-    @SerializedName("nama") val nama: String,
-    @SerializedName("handphone") val handphone: String,
+    @SerializedName(value = "nama_lengkap", alternate = ["nama"]) val nama: String,
+    @SerializedName(value = "no_handphone", alternate = ["handphone"]) val handphone: String,
     @SerializedName("role") val role: String
 )
 

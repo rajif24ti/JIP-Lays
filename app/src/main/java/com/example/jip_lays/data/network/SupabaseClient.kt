@@ -14,9 +14,9 @@ object SupabaseClient {
 
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
-        .writeTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(5, TimeUnit.SECONDS)
+        .readTimeout(5, TimeUnit.SECONDS)
+        .writeTimeout(5, TimeUnit.SECONDS)
         .build()
 
     private val retrofit: Retrofit
@@ -44,5 +44,21 @@ object SupabaseClient {
 
     val storageService: StorageService by lazy {
         retrofit.create(StorageService::class.java)
+    }
+
+    val sekolahService: SekolahService by lazy {
+        retrofit.create(SekolahService::class.java)
+    }
+
+    val kotakSaranService: KotakSaranService by lazy {
+        retrofit.create(KotakSaranService::class.java)
+    }
+
+    val menuGiziService: MenuGiziService by lazy {
+        retrofit.create(MenuGiziService::class.java)
+    }
+
+    val laporanKerusakanService: LaporanKerusakanService by lazy {
+        retrofit.create(LaporanKerusakanService::class.java)
     }
 }

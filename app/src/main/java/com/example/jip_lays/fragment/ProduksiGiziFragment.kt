@@ -93,19 +93,27 @@ class ProduksiGiziFragment : Fragment() {
         val currentBinding = _binding ?: return
 
         currentBinding.tvGiziMenuTitle.text = item.menu
-        currentBinding.tvGiziMenuTanggal.text = "Tanggal: ${item.tanggal} • Total: ${item.porsi} Porsi"
+        val totalPorsiDisplay = if (item.porsi > 0) item.porsi else item.sekolahTujuan.orEmpty().sumOf { it.porsi }
+        currentBinding.tvGiziMenuTanggal.text = "Tanggal: ${item.tanggal} • Total: $totalPorsiDisplay Porsi"
         currentBinding.tvGiziSekolah.text = item.sekolahTujuan.orEmpty()
             .joinToString("\n") { "${it.sekolah}: ${it.porsi} porsi" }
             .ifBlank { "Belum ada sekolah penerima" }
 
         val gizi = item.gizi
-        currentBinding.tvGiziEnergi.text = "Energi:\n${gizi?.energi?.let { "$it kkal" } ?: "—"}"
-        currentBinding.tvGiziProtein.text = "Protein:\n${gizi?.protein?.let { "$it g" } ?: "—"}"
-        currentBinding.tvGiziKarbo.text = "Karbohidrat:\n${gizi?.karbohidrat?.let { "$it g" } ?: "—"}"
-        currentBinding.tvGiziLemak.text = "Lemak:\n${gizi?.lemak?.let { "$it g" } ?: "—"}"
-        currentBinding.tvGiziSerat.text = "Serat:\n${gizi?.serat?.let { "$it g" } ?: "—"}"
-        currentBinding.tvGiziKalsium.text = "Kalsium:\n${gizi?.kalsium?.let { "$it mg" } ?: "—"}"
-        currentBinding.tvGiziZatBesi.text = "Zat Besi: ${gizi?.zatBesi?.let { "$it mg" } ?: "—"}"
+
+        fun formatNum(valNum: Double?, unit: String): String {
+            if (valNum == null) return "—"
+            val formatted = if (valNum % 1.0 == 0.0) valNum.toLong().toString() else valNum.toString()
+            return "$formatted $unit"
+        }
+
+        currentBinding.tvGiziEnergi.text = "Energi:\n${formatNum(gizi?.energi, "kkal")}"
+        currentBinding.tvGiziProtein.text = "Protein:\n${formatNum(gizi?.protein, "g")}"
+        currentBinding.tvGiziKarbo.text = "Karbohidrat:\n${formatNum(gizi?.karbohidrat, "g")}"
+        currentBinding.tvGiziLemak.text = "Lemak:\n${formatNum(gizi?.lemak, "g")}"
+        currentBinding.tvGiziSerat.text = "Serat:\n${formatNum(gizi?.serat, "g")}"
+        currentBinding.tvGiziKalsium.text = "Kalsium:\n${formatNum(gizi?.kalsium, "mg")}"
+        currentBinding.tvGiziZatBesi.text = "Zat Besi: ${formatNum(gizi?.zatBesi, "mg")}"
         currentBinding.tvGiziCatatan.text = "Catatan: ${gizi?.catatan?.takeIf { it.isNotBlank() } ?: "—"}"
 
         if (!item.gambarUrl.isNullOrEmpty()) {

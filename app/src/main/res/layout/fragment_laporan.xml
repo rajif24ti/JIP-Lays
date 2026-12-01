@@ -75,7 +75,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Total Porsi Produksi"
+                        android:text="Total Laporan Masuk"
                         android:textColor="@color/primary_light"
                         android:textSize="14sp" />
 
@@ -84,7 +84,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
-                        android:text="2.000"
+                        android:text="0 Laporan"
                         android:textColor="@color/white"
                         android:textSize="32sp"
                         android:fontFamily="@font/montserrat_bold" />
@@ -93,7 +93,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Porsi pada laporan contoh"
+                        android:text="Jumlah laporan kerusakan operasional"
                         android:textColor="@color/white"
                         android:textSize="12sp" />
 

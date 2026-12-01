@@ -74,12 +74,20 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun completeOnboarding() {
-        // Save onboarding completion status using separate key
+        // Save onboarding completion status
         val sharedPref = getSharedPreferences("app_pref", MODE_PRIVATE)
         sharedPref.edit().putBoolean("isOnboardingCompleted", true).apply()
 
-        val intent = Intent(this, DashboardActivity::class.java)
-        startActivity(intent)
+        val userPref = getSharedPreferences("user_pref", MODE_PRIVATE)
+        val isLogin = userPref.getBoolean("isLogin", false)
+
+        val targetActivity = if (isLogin) {
+            BaseActivity::class.java
+        } else {
+            LoginActivity::class.java
+        }
+
+        startActivity(Intent(this, targetActivity))
         finish()
     }
 }

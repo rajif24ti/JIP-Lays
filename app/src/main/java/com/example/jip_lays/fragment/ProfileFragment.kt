@@ -37,34 +37,26 @@ class ProfileFragment : Fragment() {
     ) {
         super.onViewCreated(view, savedInstanceState)
 
-        // MODUL 10 Requirement: Glide Image Loading
+        // Glide Image Loading (Foto Developer Rajif)
         Glide.with(this)
             .load(R.drawable.logo_apk)
-            .circleCrop()
             .placeholder(R.drawable.ic_person)
             .into(binding.imgProfile)
 
         // Informasi developer
         binding.tvDeveloperName.text = "M. Rajif Dauta Abimanyu"
-        binding.tvDeveloperRole.text = "Mahasiswa Teknologi Informasi"
+        binding.tvDeveloperNim.text = "NIM: 2455301095"
+        binding.tvDeveloperRole.text = "Mahasiswa Teknologi Informasi • PCR"
+
+        binding.tvEmail.text = "Email: rajif24ti@mahasiswa.pcr.ac.id"
+        binding.tvGithub.text = "GitHub: github.com/rajif24ti"
+        binding.tvInstagram.text = "Instagram: @mda_rajif"
 
         binding.tvAbout.text =
-            "Saya adalah seorang yang suka aktif dalam " +
-                    "berkegiatan di kampus maupun di luar kampus, " +
-                    "gampang tidur susah bangun, saya juga penggemar " +
-                    "fanatik Manchester United, dan pemain badminton " +
-                    "yang terkuat saat ini di PCR."
+            "Saya adalah mahasiswa yang suka aktif dalam berkegiatan di kampus maupun di luar kampus, penggemar fanatik Manchester United, dan pemain badminton di PCR."
 
         binding.tvHobby.text =
-            "Olahraga, desain, dan fotografi/videografi."
-
-        binding.tvStrength.text =
-            "Mampu belajar hal baru, mudah beradaptasi, " +
-                    "bisa memimpin suatu kelompok, dan memiliki " +
-                    "kemampuan problem solving tersendiri."
-
-        binding.tvInstagram.text = "Instagram: @mda_rajif"
-        binding.tvGithub.text = "GitHub: github.com/rajif24ti"
+            "Olahraga, Desain UI/UX, Fotografi/Videografi, dan Pemrograman Mobile."
 
         // Logout listener
         binding.btnLogoutProfile.setOnClickListener {
