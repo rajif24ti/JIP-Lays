@@ -30,6 +30,29 @@ class LaporanKerusakanRemoteRepository {
         response.body()?.firstOrNull() ?: error("Supabase tidak mengembalikan data laporan kerusakan")
     }
 
+    suspend fun updateLaporanKerusakan(token: String?, id: Long, laporan: LaporanKerusakanModel): Result<LaporanKerusakanModel> = request {
+        val response = SupabaseClient.laporanKerusakanService.updateLaporanKerusakan(
+            authHeader = authHeader(token),
+            idFilter = "eq.$id",
+            laporan = laporan
+        )
+        if (!response.isSuccessful) {
+            SupabaseErrorHandler.handleUnsuccessfulResponse("PATCH /rest/v1/laporan_kerusakan", response)
+        }
+        response.body()?.firstOrNull() ?: error("Laporan kerusakan $id tidak ditemukan saat diperbarui")
+    }
+
+    suspend fun deleteLaporanKerusakan(token: String?, id: Long): Result<Boolean> = request {
+        val response = SupabaseClient.laporanKerusakanService.deleteLaporanKerusakan(
+            authHeader = authHeader(token),
+            idFilter = "eq.$id"
+        )
+        if (!response.isSuccessful) {
+            SupabaseErrorHandler.handleUnsuccessfulResponse("DELETE /rest/v1/laporan_kerusakan", response)
+        }
+        true
+    }
+
     private suspend fun authHeader(token: String?): String {
         val validToken = SupabaseSession.validAccessToken(token)
         return "Bearer " + (validToken?.takeIf { it.isNotBlank() } ?: SupabaseConfig.ANON_KEY)

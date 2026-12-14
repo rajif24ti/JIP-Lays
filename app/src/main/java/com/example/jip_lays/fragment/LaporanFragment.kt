@@ -17,6 +17,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -31,8 +32,12 @@ import com.example.jip_lays.KerusakanModel
 import com.example.jip_lays.LaporanKerusakanActivity
 import com.example.jip_lays.KerusakanRepository
 import com.example.jip_lays.R
+import com.example.jip_lays.data.model.LaporanKerusakanModel
+import com.example.jip_lays.data.repository.LaporanKerusakanRemoteRepository
 import com.example.jip_lays.databinding.FragmentLaporanBinding
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -155,19 +160,22 @@ class LaporanFragment : Fragment() {
             val token = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
                 .getString("access_token", null)
 
-            val produksiRes = com.example.jip_lays.data.repository.ProduksiRemoteRepository().getProduksi(token)
-            val karyawanRes = com.example.jip_lays.data.repository.KaryawanRemoteRepository().getKaryawan(token)
-            val sekolahRes = com.example.jip_lays.data.repository.SekolahRemoteRepository().getSekolah(token)
+            com.example.jip_lays.data.repository.LaporanKerusakanRemoteRepository()
+                .getLaporanKerusakan(token).onSuccess { list ->
+                    if (_binding == null) return@launch
+                    val totalLaporan = list.size
+                    val tinggiDarurat = list.count { it.tingkatKepentingan.equals("Tinggi", ignoreCase = true) || it.tingkatKepentingan.equals("Darurat", ignoreCase = true) }
+                    val sedangRendah = list.count { it.tingkatKepentingan.equals("Sedang", ignoreCase = true) || it.tingkatKepentingan.equals("Rendah", ignoreCase = true) }
 
-            val totalPorsi = produksiRes.getOrNull()?.sumOf { it.porsi } ?: 2000
-            val totalKaryawan = karyawanRes.getOrNull()?.size ?: 8
-            val totalSekolah = sekolahRes.getOrNull()?.size ?: 5
-
-            if (_binding != null) {
-                currentBinding.tvLaporanPorsi.text = String.format(Locale.getDefault(), "%,d", totalPorsi).replace(',', '.')
-                currentBinding.tvLaporanKaryawan.text = totalKaryawan.toString()
-                currentBinding.tvLaporanSekolah.text = totalSekolah.toString()
-            }
+                    currentBinding.tvLaporanPorsi.text = "$totalLaporan Laporan"
+                    currentBinding.tvLaporanKaryawan.text = tinggiDarurat.toString()
+                    currentBinding.tvLaporanSekolah.text = sedangRendah.toString()
+                }.onFailure {
+                    if (_binding == null) return@launch
+                    currentBinding.tvLaporanPorsi.text = "0 Laporan"
+                    currentBinding.tvLaporanKaryawan.text = "0"
+                    currentBinding.tvLaporanSekolah.text = "0"
+                }
         }
     }
 
@@ -184,9 +192,12 @@ class LaporanFragment : Fragment() {
         val token = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
             .getString("access_token", null)
 
+        var remoteReportsList = emptyList<LaporanKerusakanModel>()
+
         viewLifecycleOwner.lifecycleScope.launch {
             com.example.jip_lays.data.repository.LaporanKerusakanRemoteRepository()
                 .getLaporanKerusakan(token).onSuccess { remoteList ->
+                    remoteReportsList = remoteList
                     KerusakanRepository.daftarKerusakan.clear()
                     remoteList.forEach { remote ->
                         KerusakanRepository.daftarKerusakan.add(
@@ -318,6 +329,32 @@ class LaporanFragment : Fragment() {
                 }
             }
 
+            val role = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+                .getString("role", "") ?: ""
+
+            if (role == "Penanggung Jawab Dapur") {
+                val actions = LinearLayout(requireContext()).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = android.view.Gravity.END
+                }
+                val remoteMatch = remoteReportsList.firstOrNull { it.namaPeralatan == item.namaPeralatan }
+                actions.addView(MaterialButton(requireContext()).apply {
+                    text = "Edit"
+                    textSize = 11f
+                    setTextColor(ContextCompat.getColor(requireContext(), R.color.primary_blue))
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener { showEditLaporanDialog(remoteMatch) }
+                })
+                actions.addView(MaterialButton(requireContext()).apply {
+                    text = "Hapus"
+                    textSize = 11f
+                    setTextColor(Color.parseColor("#DC4545"))
+                    setBackgroundColor(Color.TRANSPARENT)
+                    setOnClickListener { confirmDeleteLaporan(remoteMatch) }
+                })
+                layout.addView(actions)
+            }
+
             card.addView(layout)
 
             val cardParams = LinearLayout.LayoutParams(
@@ -329,6 +366,91 @@ class LaporanFragment : Fragment() {
             currentBinding.containerKerusakan.addView(card, cardParams)
         }
         }
+    }
+
+    private fun showEditLaporanDialog(item: LaporanKerusakanModel?) {
+        val id = item?.id ?: return
+        val context = requireContext()
+        val formLayout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(40, 20, 40, 20)
+        }
+        val etNama = EditText(context).apply {
+            hint = "Nama Peralatan"
+            setText(item.namaPeralatan)
+        }
+        val etLokasi = EditText(context).apply {
+            hint = "Lokasi Divisi"
+            setText(item.lokasiDivisi)
+        }
+        val etDeskripsi = EditText(context).apply {
+            hint = "Deskripsi Kerusakan"
+            setText(item.deskripsi)
+        }
+        val etPrioritas = EditText(context).apply {
+            hint = "Tingkat Prioritas (Rendah / Sedang / Tinggi / Darurat)"
+            setText(item.tingkatKepentingan)
+        }
+        formLayout.addView(etNama)
+        formLayout.addView(etLokasi)
+        formLayout.addView(etDeskripsi)
+        formLayout.addView(etPrioritas)
+
+        MaterialAlertDialogBuilder(context)
+            .setTitle("Edit Laporan Kerusakan")
+            .setView(formLayout)
+            .setPositiveButton("Simpan Perubahan") { dialog, _ ->
+                val nama = etNama.text.toString().trim()
+                val lokasi = etLokasi.text.toString().trim()
+                val deskripsi = etDeskripsi.text.toString().trim()
+                val prioritas = etPrioritas.text.toString().trim()
+                if (nama.isNotBlank() && deskripsi.isNotBlank()) {
+                    dialog.dismiss()
+                    val token = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+                        .getString("access_token", null)
+                    lifecycleScope.launch {
+                        val updated = LaporanKerusakanModel(
+                            id = id,
+                            namaPeralatan = nama,
+                            lokasiDivisi = lokasi,
+                            deskripsi = deskripsi,
+                            tingkatKepentingan = prioritas,
+                            photoPath = item.photoPath,
+                            tanggal = item.tanggal
+                        )
+                        LaporanKerusakanRemoteRepository().updateLaporanKerusakan(token, id, updated).onSuccess {
+                            Toast.makeText(context, "Laporan berhasil diperbarui di Supabase!", Toast.LENGTH_SHORT).show()
+                            tampilkanDaftarKerusakan()
+                        }.onFailure { e ->
+                            Toast.makeText(context, "Gagal memperbarui laporan: ${e.localizedMessage ?: e.message}", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
+    }
+
+    private fun confirmDeleteLaporan(item: LaporanKerusakanModel?) {
+        val id = item?.id ?: return
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Hapus Laporan Kerusakan")
+            .setMessage("Apakah Anda yakin ingin menghapus laporan kerusakan ${item.namaPeralatan}?")
+            .setPositiveButton("Hapus") { dialog, _ ->
+                dialog.dismiss()
+                val token = requireContext().getSharedPreferences("user_pref", Context.MODE_PRIVATE)
+                    .getString("access_token", null)
+                lifecycleScope.launch {
+                    LaporanKerusakanRemoteRepository().deleteLaporanKerusakan(token, id).onSuccess {
+                        Toast.makeText(requireContext(), "Laporan kerusakan berhasil dihapus dari Supabase!", Toast.LENGTH_SHORT).show()
+                        tampilkanDaftarKerusakan()
+                    }.onFailure { e ->
+                        Toast.makeText(requireContext(), "Gagal menghapus laporan: ${e.localizedMessage ?: e.message}", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }
+            .setNegativeButton("Batal", null)
+            .show()
     }
 
     private fun exportPdfToUri(uri: Uri) {
