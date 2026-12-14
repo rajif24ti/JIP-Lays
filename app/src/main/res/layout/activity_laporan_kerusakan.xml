@@ -245,6 +245,14 @@
                     </LinearLayout>
 
                     <!-- Simpan Laporan -->
+                    <ProgressBar
+                        android:id="@+id/progressSimpanLaporan"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:layout_marginTop="12dp"
+                        android:visibility="gone" />
+
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnSimpanLaporan"
                         android:layout_width="match_parent"
