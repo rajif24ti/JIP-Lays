@@ -38,6 +38,49 @@ class StorageRepository {
         "${SupabaseConfig.BASE_URL}storage/v1/object/public/menu-produksi/$fileName"
     }
 
+    suspend fun uploadLaporanImage(
+        token: String?,
+        imageFile: java.io.File
+    ): Result<String> = request {
+        require(imageFile.exists() && imageFile.isFile) { "File foto laporan tidak ditemukan" }
+        val mimeType = when (imageFile.extension.lowercase()) {
+            "png" -> "image/png"
+            "webp" -> "image/webp"
+            else -> "image/jpeg"
+        }
+        val fileName = "laporan_${UUID.randomUUID()}.${imageFile.extension.ifBlank { "jpg" }}"
+        val response = SupabaseClient.storageService.uploadLaporanImage(
+            authHeader = authHeader(token),
+            contentType = mimeType,
+            path = fileName,
+            fileBytes = imageFile.readBytes().toRequestBody(mimeType.toMediaType())
+        )
+        if (!response.isSuccessful) {
+            SupabaseErrorHandler.handleUnsuccessfulResponse(
+                "POST /storage/v1/object/laporan-kerusakan",
+                response
+            )
+        }
+        "${SupabaseConfig.BASE_URL}storage/v1/object/public/laporan-kerusakan/$fileName"
+    }
+
+    suspend fun deleteLaporanImage(token: String?, imageUrl: String): Result<Unit> = request {
+        val fileName = imageUrl.substringBefore('?').substringAfterLast("/laporan-kerusakan/")
+        require(fileName.isNotBlank() && fileName != imageUrl) {
+            "Path foto laporan Storage tidak valid"
+        }
+        val response = SupabaseClient.storageService.deleteLaporanImage(
+            authHeader = authHeader(token),
+            path = fileName
+        )
+        if (!response.isSuccessful) {
+            SupabaseErrorHandler.handleUnsuccessfulResponse(
+                "DELETE /storage/v1/object/laporan-kerusakan",
+                response
+            )
+        }
+    }
+
     suspend fun deleteMenuImage(token: String?, imageUrl: String): Result<Unit> = request {
         val fileName = imageUrl.substringBefore('?').substringAfterLast("/menu-produksi/")
         require(fileName.isNotBlank() && fileName != imageUrl) { "Path gambar Storage tidak valid" }
