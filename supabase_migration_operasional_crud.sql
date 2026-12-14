@@ -49,7 +49,6 @@ ALTER TABLE mobile.laporan_kerusakan
     ADD COLUMN IF NOT EXISTS status VARCHAR DEFAULT 'Baru';
 
 ALTER TABLE mobile.laporan_kerusakan
-    ALTER COLUMN tanggal_laporan SET DEFAULT CURRENT_DATE,
     ALTER COLUMN status SET DEFAULT 'Baru';
 
 -- 3) Kolom kanonis kotak_saran. Nama 'sekolah' dan 'saran' digunakan oleh Android.
@@ -102,27 +101,9 @@ END
 $$;
 
 ALTER TABLE mobile.kotak_saran
-    ALTER COLUMN status SET DEFAULT 'Dikirim',
-    ALTER COLUMN created_at SET DEFAULT NOW(),
-    ALTER COLUMN updated_at SET DEFAULT NOW();
+    ALTER COLUMN status SET DEFAULT 'Dikirim';
 
--- 4) Trigger updated_at untuk kotak_saran.
-CREATE OR REPLACE FUNCTION mobile.set_operational_updated_at()
-RETURNS TRIGGER
-LANGUAGE plpgsql
-SET search_path = ''
-AS $$
-BEGIN
-    NEW.updated_at = NOW();
-    RETURN NEW;
-END;
-$$;
-
-DROP TRIGGER IF EXISTS set_kotak_saran_updated_at ON mobile.kotak_saran;
-CREATE TRIGGER set_kotak_saran_updated_at
-    BEFORE UPDATE ON mobile.kotak_saran
-    FOR EACH ROW EXECUTE FUNCTION mobile.set_operational_updated_at();
-
+-- 4) Status default kotak_saran; timestamp default diterapkan saat kolom baru dibuat.
 -- 5) RLS + grants laporan kerusakan: semua user terautentikasi boleh membaca,
 -- hanya Penanggung Jawab Dapur yang boleh membuat, mengubah, dan menghapus.
 ALTER TABLE mobile.laporan_kerusakan ENABLE ROW LEVEL SECURITY;
