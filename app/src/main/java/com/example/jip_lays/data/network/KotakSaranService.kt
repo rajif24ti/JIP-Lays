@@ -47,6 +47,6 @@ interface KotakSaranService {
         @Header("apikey") apiKey: String = SupabaseConfig.ANON_KEY,
         @Header("Authorization") authHeader: String,
         @Header("Accept-Profile") schema: String = SupabaseConfig.SCHEMA,
-        @Query("order") order: String = "id.asc"
+        @Query("order") order: String? = null
     ): Response<List<JsonObject>>
 }
