@@ -184,6 +184,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON mobile.kotak_saran TO authenticated;
 
 DROP POLICY IF EXISTS "Read own or dapur kotak saran" ON mobile.kotak_saran;
 DROP POLICY IF EXISTS "School insert own kotak saran" ON mobile.kotak_saran;
+DROP POLICY IF EXISTS "School or dapur insert kotak saran" ON mobile.kotak_saran;
 DROP POLICY IF EXISTS "School edit own pending or dapur kotak saran" ON mobile.kotak_saran;
 DROP POLICY IF EXISTS "School delete own pending or dapur kotak saran" ON mobile.kotak_saran;
 
@@ -198,14 +199,14 @@ USING (
     )
 );
 
-CREATE POLICY "School insert own kotak saran"
+CREATE POLICY "School or dapur insert kotak saran"
 ON mobile.kotak_saran FOR INSERT TO authenticated
 WITH CHECK (
     user_id = (SELECT auth.uid())
     AND EXISTS (
         SELECT 1 FROM mobile.users u
         WHERE u.id = (SELECT auth.uid())
-          AND u.role = 'Penanggung Jawab Sekolah'
+          AND u.role IN ('Penanggung Jawab Sekolah', 'Penanggung Jawab Dapur')
     )
 );
 
