@@ -5,6 +5,7 @@ import com.example.jip_lays.data.network.SupabaseClient
 import com.example.jip_lays.data.network.SupabaseConfig
 import com.example.jip_lays.data.network.SupabaseErrorHandler
 import com.example.jip_lays.data.network.SupabaseSession
+import com.google.gson.JsonObject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,6 +18,14 @@ class KotakSaranRepository {
             SupabaseErrorHandler.handleUnsuccessfulResponse("GET /rest/v1/kotak_saran", response)
         }
         response.body() ?: error("Respons daftar kotak saran kosong")
+    }
+
+    suspend fun getSekolah(token: String?): Result<List<JsonObject>> = request {
+        val response = SupabaseClient.kotakSaranService.getSekolah(authHeader = authHeader(token))
+        if (!response.isSuccessful) {
+            SupabaseErrorHandler.handleUnsuccessfulResponse("GET /rest/v1/sekolah", response)
+        }
+        response.body() ?: error("Respons daftar sekolah kosong")
     }
 
     suspend fun insertSaran(token: String?, model: KotakSaranModel): Result<KotakSaranModel> = request {
