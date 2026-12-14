@@ -1,22 +1,10 @@
 package com.example.jip_lays
 
+/**
+ * Kompatibilitas untuk komponen lama.
+ * Data laporan aktif sekarang dibaca dan ditulis melalui
+ * LaporanKerusakanRepository ke Supabase, bukan disimpan dalam memori.
+ */
 object KerusakanRepository {
-    val daftarKerusakan = mutableListOf<KerusakanModel>(
-        KerusakanModel(
-            namaPeralatan = "Mesin Penanak Nasi (Rice Cooker Besar)",
-            lokasiDivisi = "Divisi Memasak",
-            deskripsi = "Pemanas bawah tidak berfungsi optimal, nasi bagian bawah mudah gosong.",
-            tingkatKepentingan = "Tinggi",
-            photoPath = null,
-            tanggal = "01 November 2026"
-        ),
-        KerusakanModel(
-            namaPeralatan = "Mixer Adonan Kapasitas 20L",
-            lokasiDivisi = "Divisi Persiapan",
-            deskripsi = "Kecamatan gigi pengaduk mengeluarkan bunyi berderit saat kecepatan tinggi.",
-            tingkatKepentingan = "Sedang",
-            photoPath = null,
-            tanggal = "31 Oktober 2026"
-        )
-    )
+    val daftarKerusakan = mutableListOf<KerusakanModel>()
 }

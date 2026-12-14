@@ -46,10 +46,10 @@ class KaryawanListAdapter(
 
         binding.tvStatusKaryawanSimple.text = item.statusKeaktifan ?: "Aktif"
         binding.tvJamKaryawanSimple.text = listOfNotNull(
-            item.jabatan?.takeIf { it.isNotBlank() },
-            item.telepon?.takeIf { it.isNotBlank() },
-            item.alamat?.takeIf { it.isNotBlank() }
-        ).joinToString(" • ")
+            item.jabatan?.takeIf { it.isNotBlank() }?.let { "Jabatan: $it" },
+            item.telepon?.takeIf { it.isNotBlank() }?.let { "HP: $it" },
+            item.alamat?.takeIf { it.isNotBlank() }?.let { "Alamat: $it" }
+        ).joinToString(" • ").ifBlank { "Nomor handphone belum diisi" }
 
         binding.btnEditKaryawan.setOnClickListener {
             onEditClick(item)

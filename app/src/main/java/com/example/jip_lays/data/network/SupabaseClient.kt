@@ -45,4 +45,12 @@ object SupabaseClient {
     val storageService: StorageService by lazy {
         retrofit.create(StorageService::class.java)
     }
+
+    val laporanKerusakanService: LaporanKerusakanService by lazy {
+        retrofit.create(LaporanKerusakanService::class.java)
+    }
+
+    val kotakSaranService: KotakSaranService by lazy {
+        retrofit.create(KotakSaranService::class.java)
+    }
 }

@@ -204,6 +204,26 @@ class ProduksiDaftarFragment : Fragment() {
             }
             content.addView(image)
             content.addView(label(item.menu, 16f, R.color.primary_navy, true))
+            val nutrition = item.gizi
+            val nutritionSummary = if (nutrition == null ||
+                listOf(nutrition.energi, nutrition.protein, nutrition.karbohidrat,
+                    nutrition.lemak, nutrition.serat, nutrition.kalsium, nutrition.zatBesi)
+                    .all { it == null } && nutrition.catatan.isNullOrBlank()
+            ) {
+                "Detail gizi belum diisi"
+            } else {
+                listOfNotNull(
+                    nutrition.energi?.let { "Energi: $it kkal" },
+                    nutrition.protein?.let { "Protein: $it g" },
+                    nutrition.karbohidrat?.let { "Karbohidrat: $it g" },
+                    nutrition.lemak?.let { "Lemak: $it g" },
+                    nutrition.serat?.let { "Serat: $it g" },
+                    nutrition.kalsium?.let { "Kalsium: $it mg" },
+                    nutrition.zatBesi?.let { "Zat besi: $it mg" },
+                    nutrition.catatan?.takeIf { it.isNotBlank() }?.let { "Catatan: $it" }
+                ).joinToString(" • ")
+            }
+            content.addView(label("Detail gizi per porsi: $nutritionSummary", 12f, R.color.text_body))
             content.addView(label("Tanggal: ${item.tanggal} • ${item.porsi} porsi", 13f, R.color.text_body))
             content.addView(label("Status: ${item.status}", 13f, R.color.primary_blue, true))
             val destinations = item.sekolahTujuan.orEmpty()

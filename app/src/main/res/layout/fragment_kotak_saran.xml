@@ -27,7 +27,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="16dp"
         android:layout_marginEnd="16dp"
-        android:text="Contoh data saran dan sekolah penerima di area Panam."
+        android:text="Saran sekolah dan data sekolah terhubung dengan Supabase."
         android:textColor="@color/text_body"
         android:textSize="13sp"
         app:layout_constraintEnd_toEndOf="parent"
@@ -48,14 +48,56 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tvKeteranganSaran" />
 
-    <androidx.viewpager2.widget.ViewPager2
-        android:id="@+id/viewPagerSaran"
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnKirimSaran"
         android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_height="44dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="12dp"
+        android:text="+ Kirim Saran Sekolah"
+        android:textAllCaps="false"
+        android:textSize="12sp"
+        app:backgroundTint="@color/primary_blue"
+        app:cornerRadius="22dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/tabSekolah" />
+
+    <ProgressBar
+        android:id="@+id/progressKotakSaran"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnKirimSaran" />
+
+    <TextView
+        android:id="@+id/tvKosongKotakSaran"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="20dp"
+        android:gravity="center"
+        android:text="Belum ada data."
+        android:textColor="@color/text_body"
+        android:textSize="13sp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/progressKotakSaran" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rvKotakSaran"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/btnKirimSaran" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

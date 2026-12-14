@@ -99,14 +99,27 @@ class ProduksiGiziFragment : Fragment() {
             .ifBlank { "Belum ada sekolah penerima" }
 
         val gizi = item.gizi
-        currentBinding.tvGiziEnergi.text = "Energi:\n${gizi?.energi?.let { "$it kkal" } ?: "—"}"
+        val hasNutrition = gizi != null && (
+            gizi.energi != null || gizi.protein != null || gizi.karbohidrat != null ||
+            gizi.lemak != null || gizi.serat != null || gizi.kalsium != null ||
+            gizi.zatBesi != null || !gizi.catatan.isNullOrBlank()
+        )
+        currentBinding.tvGiziEnergi.text = if (hasNutrition) {
+            "Energi:\n${gizi?.energi?.let { "$it kkal" } ?: "—"}"
+        } else {
+            "Energi:\n—"
+        }
         currentBinding.tvGiziProtein.text = "Protein:\n${gizi?.protein?.let { "$it g" } ?: "—"}"
         currentBinding.tvGiziKarbo.text = "Karbohidrat:\n${gizi?.karbohidrat?.let { "$it g" } ?: "—"}"
         currentBinding.tvGiziLemak.text = "Lemak:\n${gizi?.lemak?.let { "$it g" } ?: "—"}"
         currentBinding.tvGiziSerat.text = "Serat:\n${gizi?.serat?.let { "$it g" } ?: "—"}"
         currentBinding.tvGiziKalsium.text = "Kalsium:\n${gizi?.kalsium?.let { "$it mg" } ?: "—"}"
         currentBinding.tvGiziZatBesi.text = "Zat Besi: ${gizi?.zatBesi?.let { "$it mg" } ?: "—"}"
-        currentBinding.tvGiziCatatan.text = "Catatan: ${gizi?.catatan?.takeIf { it.isNotBlank() } ?: "—"}"
+        currentBinding.tvGiziCatatan.text = if (hasNutrition) {
+            "Catatan: ${gizi?.catatan?.takeIf { it.isNotBlank() } ?: "—"}"
+        } else {
+            "Detail gizi belum tersimpan pada data produksi ini."
+        }
 
         if (!item.gambarUrl.isNullOrEmpty()) {
             Glide.with(requireContext())

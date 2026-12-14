@@ -7,7 +7,7 @@ data class KaryawanModel(
     @SerializedName("nama") val nama: String,
     @SerializedName("divisi") val divisi: String,
     @SerializedName("jabatan") val jabatan: String? = null,
-    @SerializedName(value = "no_telepon", alternate = ["telepon"]) val telepon: String? = null,
+    @SerializedName(value = "no_telepon", alternate = ["telepon", "nomor_hp", "nomor_handphone", "handphone"]) val telepon: String? = null,
     @SerializedName("alamat") val alamat: String? = null,
     @SerializedName(value = "status", alternate = ["status_keaktifan"]) val statusKeaktifan: String? = "Aktif",
     @SerializedName("created_at") val createdAt: String? = null,
