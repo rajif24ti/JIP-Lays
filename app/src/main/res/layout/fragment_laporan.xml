@@ -75,7 +75,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Total Porsi Produksi"
+                        android:text="Total Laporan"
                         android:textColor="@color/primary_light"
                         android:textSize="14sp" />
 
@@ -84,7 +84,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
-                        android:text="2.000"
+                        android:text="0"
                         android:textColor="@color/white"
                         android:textSize="32sp"
                         android:fontFamily="@font/montserrat_bold" />
@@ -93,7 +93,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Porsi pada laporan contoh"
+                        android:text="Jumlah laporan kerusakan tersimpan di Supabase"
                         android:textColor="@color/white"
                         android:textSize="12sp" />
 
@@ -136,7 +136,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center"
-                            android:text="Karyawan"
+                            android:text="Laporan Baru"
                             android:textColor="@color/text_body"
                             android:textSize="12sp" />
 
@@ -172,7 +172,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center"
-                            android:text="Sekolah Tujuan"
+                            android:text="Prioritas Tinggi"
                             android:textColor="@color/text_body"
                             android:textSize="12sp" />
 
@@ -307,6 +307,14 @@
                     </com.google.android.material.chip.ChipGroup>
                 </HorizontalScrollView>
             </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/progressLaporan"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:layout_marginTop="16dp"
+                android:visibility="gone" />
 
             <LinearLayout
                 android:id="@+id/containerKerusakan"
