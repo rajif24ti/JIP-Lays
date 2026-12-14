@@ -81,6 +81,7 @@ class LoginActivity : AppCompatActivity() {
                     sharedPref.edit()
                         .putBoolean("isLogin", true)
                         .putString("access_token", tokenResponse.accessToken)
+                        .putString("user_id", tokenResponse.user?.id)
                         .putString("refresh_token", tokenResponse.refreshToken)
                         .putLong(
                             "access_token_expires_at",
@@ -109,6 +110,7 @@ class LoginActivity : AppCompatActivity() {
                         sharedPref.edit()
                             .putBoolean("isLogin", true)
                             .remove("access_token")
+                            .remove("user_id")
                             .remove("refresh_token")
                             .remove("access_token_expires_at")
                             .putString("username", email)
