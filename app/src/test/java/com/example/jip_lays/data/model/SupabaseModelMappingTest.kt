@@ -64,6 +64,54 @@ class SupabaseModelMappingTest {
     }
 
     @Test
+    fun productionWritesAllNutritionFieldsInsideDetailGiziJsonb() {
+        val production = ProduksiModel(
+            menu = "Menu uji gizi",
+            tanggal = "2026-12-14",
+            porsi = 100,
+            status = "Direncanakan",
+            gizi = NutrisiModel(
+                energi = 450.0,
+                protein = 15.0,
+                karbohidrat = 60.0,
+                lemak = 12.0,
+                serat = 8.0,
+                kalsium = 120.0,
+                zatBesi = 2.5,
+                catatan = "Uji mapping JSONB"
+            )
+        )
+
+        val json = JsonParser.parseString(gson.toJson(production)).asJsonObject
+        val detail = json.getAsJsonObject("detail_gizi")
+
+        assertEquals(450.0, detail.get("energi").asDouble, 0.0)
+        assertEquals(15.0, detail.get("protein").asDouble, 0.0)
+        assertEquals(60.0, detail.get("karbohidrat").asDouble, 0.0)
+        assertEquals(12.0, detail.get("lemak").asDouble, 0.0)
+        assertEquals(8.0, detail.get("serat").asDouble, 0.0)
+        assertEquals(120.0, detail.get("kalsium").asDouble, 0.0)
+        assertEquals(2.5, detail.get("zat_besi").asDouble, 0.0)
+        assertEquals("Uji mapping JSONB", detail.get("catatan").asString)
+        assertFalse(json.has("gizi"))
+    }
+
+    @Test
+    fun employeeWritesPhoneToCanonicalNoTeleponColumn() {
+        val employee = KaryawanModel(
+            nama = "Karyawan uji",
+            divisi = "Divisi Produksi",
+            jabatan = "Juru Masak",
+            telepon = "081234567890",
+            alamat = "Pekanbaru",
+            statusKeaktifan = "Aktif"
+        )
+        val json = JsonParser.parseString(gson.toJson(employee)).asJsonObject
+        assertEquals("081234567890", json.get("no_telepon").asString)
+        assertFalse(json.has("telepon"))
+    }
+
+    @Test
     fun employeeMapsLiveContactAndStatusColumnNames() {
         val json = """
             {
