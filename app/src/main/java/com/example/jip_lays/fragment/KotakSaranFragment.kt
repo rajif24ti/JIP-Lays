@@ -92,7 +92,7 @@ class KotakSaranFragment : Fragment() {
         })
 
         binding.btnKirimSaran.visibility =
-            if (role() == "Penanggung Jawab Sekolah") View.VISIBLE else View.GONE
+            if (role() in listOf("Penanggung Jawab Sekolah", "Penanggung Jawab Dapur")) View.VISIBLE else View.GONE
         binding.btnKirimSaran.setOnClickListener { showSaranForm(null) }
 
         if (savedInstanceState != null) selectedTab = savedInstanceState.getInt("selected_tab", 0)
@@ -111,7 +111,7 @@ class KotakSaranFragment : Fragment() {
         val current = _binding ?: return
         val isSaran = selectedTab == 0
         current.btnKirimSaran.visibility =
-            if (isSaran && role() == "Penanggung Jawab Sekolah") View.VISIBLE else View.GONE
+            if (isSaran && role() in listOf("Penanggung Jawab Sekolah", "Penanggung Jawab Dapur")) View.VISIBLE else View.GONE
         current.rvKotakSaran.adapter = if (isSaran) saranAdapter else sekolahAdapter
         current.tvKosongKotakSaran.visibility = View.GONE
         current.tvKeteranganSaran.text = if (isSaran) {
@@ -179,7 +179,7 @@ class KotakSaranFragment : Fragment() {
     }
 
     private fun showSaranForm(existing: KotakSaranModel?) {
-        if (role() != "Penanggung Jawab Sekolah") {
+        if (role() !in listOf("Penanggung Jawab Sekolah", "Penanggung Jawab Dapur")) {
             toast("Hanya Penanggung Jawab Sekolah yang dapat mengirim saran.")
             return
         }
@@ -385,7 +385,7 @@ class KotakSaranFragment : Fragment() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = android.view.Gravity.END
             }
-            if (isSchool && isOwner && (item.status == "Dikirim" || item.status.isNullOrBlank())) {
+            if (isKitchen || (isSchool && isOwner && (item.status == "Dikirim" || item.status.isNullOrBlank()))) {
                 actions.addView(MaterialButton(requireContext()).apply {
                     text = "Edit"
                     textSize = 11f
