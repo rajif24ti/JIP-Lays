@@ -8,6 +8,12 @@ data class KotakSaranModel(
     @SerializedName("user_id") val userId: String? = null,
     @SerializedName(value = "sekolah", alternate = ["nama_sekolah", "namaSekolah"]) val namaSekolah: String,
     @Transient val jenjang: String? = "Sekolah Dasar (SD)",
-    @SerializedName(value = "isi_saran", alternate = ["saran", "isiSaran"]) val isiSaran: String,
+    @SerializedName("isi_saran") val isiSaran: String? = null,
+    @SerializedName("saran") val saranLegacy: String? = null,
     @SerializedName("created_at") val createdAt: String? = null
-)
+) {
+    fun isiSaranTampil(): String =
+        isiSaran?.takeIf { it.isNotBlank() }
+            ?: saranLegacy?.takeIf { it.isNotBlank() }
+            ?: ""
+}

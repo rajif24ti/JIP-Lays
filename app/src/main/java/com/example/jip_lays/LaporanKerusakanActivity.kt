@@ -8,11 +8,16 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
+import androidx.lifecycle.lifecycleScope
+import com.example.jip_lays.data.model.LaporanKerusakanModel
+import com.example.jip_lays.data.repository.LaporanKerusakanRemoteRepository
 import com.example.jip_lays.databinding.ActivityLaporanKerusakanBinding
+import kotlinx.coroutines.launch
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 class LaporanKerusakanActivity : AppCompatActivity() {
 
@@ -24,7 +29,7 @@ class LaporanKerusakanActivity : AppCompatActivity() {
         ActivityResultContracts.TakePicture()
     ) { success ->
         if (success && photoUri != null) {
-            binding.imgBukti.setImageURI(photoUri)
+            displayCapturedImage()
             Toast.makeText(this, "Foto kamera berhasil diambil", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "Pengambilan foto kamera dibatalkan", Toast.LENGTH_SHORT).show()
@@ -35,11 +40,16 @@ class LaporanKerusakanActivity : AppCompatActivity() {
         ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         if (uri != null) {
-            photoUri = uri
-            val localFile = saveUriToInternalFile(uri)
-            currentPhotoPath = localFile.absolutePath
-            binding.imgBukti.setImageURI(uri)
-            Toast.makeText(this, "Foto galeri berhasil dipilih", Toast.LENGTH_SHORT).show()
+            try {
+                photoUri = uri
+                val localFile = saveUriToInternalFile(uri)
+                currentPhotoPath = localFile.absolutePath
+                displayCapturedImage()
+                Toast.makeText(this, "Foto galeri berhasil dipilih", Toast.LENGTH_SHORT).show()
+            } catch (e: Exception) {
+                e.printStackTrace()
+                Toast.makeText(this, "Gagal memilih foto galeri: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+            }
         } else {
             Toast.makeText(this, "Pemilihan foto dari galeri dibatalkan", Toast.LENGTH_SHORT).show()
         }
@@ -59,9 +69,7 @@ class LaporanKerusakanActivity : AppCompatActivity() {
                 savedInstanceState.getParcelable("photoUri")
             }
             currentPhotoPath = savedInstanceState.getString("currentPhotoPath")
-            photoUri?.let {
-                binding.imgBukti.setImageURI(it)
-            }
+            displayCapturedImage()
         }
 
         // Check role: Only Penanggung Jawab Dapur
@@ -113,22 +121,58 @@ class LaporanKerusakanActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
-            val tanggalHariIni = SimpleDateFormat("dd MMMM yyyy", Locale.forLanguageTag("id-ID")).format(Date())
+            val jakartaTz = TimeZone.getTimeZone("Asia/Jakarta")
+            val tanggalIso = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+                timeZone = jakartaTz
+            }.format(Date())
+            val tanggalDisplay = SimpleDateFormat("dd MMMM yyyy", Locale.forLanguageTag("id-ID")).apply {
+                timeZone = jakartaTz
+            }.format(Date())
 
-            val newReport = KerusakanModel(
+            val token = getSharedPreferences("user_pref", MODE_PRIVATE).getString("access_token", null)
+            val remoteModel = LaporanKerusakanModel(
                 namaPeralatan = namaPeralatan,
                 lokasiDivisi = lokasiDivisi,
                 deskripsi = deskripsi,
                 tingkatKepentingan = tingkatKepentingan,
                 photoPath = currentPhotoPath,
-                tanggal = tanggalHariIni
+                tanggal = tanggalIso,
+                status = "Dilaporkan"
             )
 
-            KerusakanRepository.daftarKerusakan.add(0, newReport)
+            binding.btnSimpanLaporan.isEnabled = false
+            binding.btnSimpanLaporan.text = "Menyimpan..."
 
-            Toast.makeText(this, "Laporan kerusakan berhasil disimpan", Toast.LENGTH_SHORT).show()
-            setResult(RESULT_OK)
-            finish()
+            lifecycleScope.launch {
+                val result = LaporanKerusakanRemoteRepository().insertLaporanKerusakan(token, remoteModel)
+                result.onSuccess { saved ->
+                    val newReport = KerusakanModel(
+                        id = saved.id?.toString() ?: System.currentTimeMillis().toString(),
+                        namaPeralatan = saved.namaPeralatan,
+                        lokasiDivisi = saved.lokasiDivisi,
+                        deskripsi = saved.deskripsi,
+                        tingkatKepentingan = saved.tingkatKepentingan,
+                        photoPath = saved.photoPath,
+                        tanggal = tanggalDisplay
+                    )
+                    KerusakanRepository.daftarKerusakan.add(0, newReport)
+                    Toast.makeText(
+                        this@LaporanKerusakanActivity,
+                        "Laporan kerusakan berhasil disimpan ke database",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    setResult(RESULT_OK)
+                    finish()
+                }.onFailure { e ->
+                    binding.btnSimpanLaporan.isEnabled = true
+                    binding.btnSimpanLaporan.text = "Simpan Laporan"
+                    Toast.makeText(
+                        this@LaporanKerusakanActivity,
+                        "Gagal menyimpan laporan ke database: ${e.localizedMessage ?: e.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+            }
         }
     }
 
@@ -136,6 +180,18 @@ class LaporanKerusakanActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         photoUri?.let { outState.putParcelable("photoUri", it) }
         currentPhotoPath?.let { outState.putString("currentPhotoPath", it) }
+    }
+
+    private fun displayCapturedImage() {
+        val path = currentPhotoPath
+        if (!path.isNullOrEmpty()) {
+            val file = File(path)
+            if (file.exists()) {
+                binding.imgBukti.setImageURI(Uri.fromFile(file))
+                return
+            }
+        }
+        photoUri?.let { binding.imgBukti.setImageURI(it) }
     }
 
     private fun dispatchTakePictureIntent() {

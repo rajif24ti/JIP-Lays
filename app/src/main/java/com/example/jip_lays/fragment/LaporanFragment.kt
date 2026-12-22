@@ -202,6 +202,7 @@ class LaporanFragment : Fragment() {
                     remoteList.forEach { remote ->
                         KerusakanRepository.daftarKerusakan.add(
                             KerusakanModel(
+                                id = remote.id?.toString() ?: System.currentTimeMillis().toString(),
                                 namaPeralatan = remote.namaPeralatan,
                                 lokasiDivisi = remote.lokasiDivisi,
                                 deskripsi = remote.deskripsi,
@@ -214,6 +215,7 @@ class LaporanFragment : Fragment() {
                 }
 
             if (_binding == null) return@launch
+            currentBinding.containerKerusakan.removeAllViews()
 
             val filteredList = KerusakanRepository.daftarKerusakan.filter { item ->
                 val matchesSearch = searchQuery.isEmpty() ||
@@ -337,7 +339,9 @@ class LaporanFragment : Fragment() {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = android.view.Gravity.END
                 }
-                val remoteMatch = remoteReportsList.firstOrNull { it.namaPeralatan == item.namaPeralatan }
+                val remoteMatch = remoteReportsList.firstOrNull {
+                    it.id?.toString() == item.id
+                } ?: remoteReportsList.firstOrNull { it.namaPeralatan == item.namaPeralatan }
                 actions.addView(MaterialButton(requireContext()).apply {
                     text = "Edit"
                     textSize = 11f

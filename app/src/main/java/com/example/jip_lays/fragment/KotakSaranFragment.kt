@@ -70,6 +70,7 @@ class DaftarSaranFragment : Fragment() {
 
     private val repository = KotakSaranRemoteRepository()
     private var adapterSaran: SaranAdapter? = null
+    private var tvStatus: TextView? = null
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -99,13 +100,23 @@ class DaftarSaranFragment : Fragment() {
         }
         layout.addView(btnTambah)
 
+        val statusView = TextView(requireContext()).apply {
+            textSize = 13f
+            setTextColor(requireContext().getColor(R.color.text_body))
+            setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
+            visibility = View.GONE
+        }
+        tvStatus = statusView
+        layout.addView(statusView)
+
         val recyclerView = RecyclerView(requireContext()).apply {
             layoutManager = LinearLayoutManager(requireContext())
             clipToPadding = false
         }
         layout.addView(recyclerView, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.MATCH_PARENT
+            0,
+            1f
         ).apply { topMargin = (12 * resources.displayMetrics.density).toInt() })
 
         adapterSaran = SaranAdapter(
@@ -115,8 +126,17 @@ class DaftarSaranFragment : Fragment() {
         )
         recyclerView.adapter = adapterSaran
 
-        loadData()
         return layout
+    }
+
+    override fun onResume() {
+        super.onResume()
+        loadData()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        tvStatus = null
     }
 
     private fun getToken(): String? =
@@ -124,11 +144,19 @@ class DaftarSaranFragment : Fragment() {
             .getString("access_token", null)
 
     private fun loadData() {
-        lifecycleScope.launch {
+        viewLifecycleOwner.lifecycleScope.launch {
             repository.getKotakSaran(getToken()).onSuccess { data ->
                 adapterSaran?.updateData(data)
-            }.onFailure {
+                if (data.isEmpty()) {
+                    tvStatus?.text = "Belum ada saran dari sekolah."
+                    tvStatus?.visibility = View.VISIBLE
+                } else {
+                    tvStatus?.visibility = View.GONE
+                }
+            }.onFailure { e ->
                 adapterSaran?.updateData(emptyList())
+                tvStatus?.text = "Gagal memuat saran: ${e.localizedMessage ?: e.message}"
+                tvStatus?.visibility = View.VISIBLE
             }
         }
     }
@@ -149,7 +177,7 @@ class DaftarSaranFragment : Fragment() {
         }
         val etSaran = EditText(context).apply {
             hint = "Isi Saran / Evaluasi"
-            setText(existing?.isiSaran.orEmpty())
+            setText(existing?.isiSaranTampil().orEmpty())
         }
 
         val jenjangOptions = listOf("Sekolah Dasar (SD)", "Sekolah Menengah Pertama (SMP)", "Sekolah Menengah Atas (SMA)")
@@ -428,7 +456,7 @@ private class SaranAdapter(
             setTextColor(context.getColor(R.color.primary_blue))
         })
         content.addView(TextView(context).apply {
-            text = item.isiSaran
+            text = item.isiSaranTampil()
             textSize = 14f
             setPadding(0, (12 * resources.displayMetrics.density).toInt(), 0, 0)
             setTextColor(context.getColor(R.color.text_body))

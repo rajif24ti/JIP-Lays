@@ -151,7 +151,7 @@ class HomeFragment : Fragment() {
             val latestSaran = saranList.firstOrNull()
             if (latestSaran != null) {
                 currentBinding.tvAktivitas3Judul.text = "Kotak saran · ${latestSaran.namaSekolah}"
-                currentBinding.tvAktivitas3Sub.text = latestSaran.isiSaran
+                currentBinding.tvAktivitas3Sub.text = latestSaran.isiSaranTampil()
             } else {
                 currentBinding.tvAktivitas3Judul.text = "Belum ada masukan sekolah di Supabase"
                 currentBinding.tvAktivitas3Sub.text = "Masukan evaluasi dari sekolah penerima"
